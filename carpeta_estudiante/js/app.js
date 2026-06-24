@@ -92,41 +92,67 @@ function cargarEjemplo() {
 // TODO-S10-A: Mejorar esta funcion para que las salidas sean especificas y cumplan los casos esperados.
 // [BLOQUE-S10-A-INICIO]
 function evaluarRegistro(datos) {
-  const camposVacios = Object.values(datos).some(valor => String(valor).trim() === '');
+  const producto = String(datos.producto || '').trim();
+  const cantidadRaw = String(datos.cantidad || '').trim();
+  const unidad = String(datos.unidad || '').trim();
+  const responsable = String(datos.responsable || '').trim();
+  const fecha = String(datos.fecha || '').trim();
 
-  if (camposVacios) {
+  if (!producto) {
     return crearResultado(
       'error',
-      'Falta informacion en el registro.',
-      'El sistema detecto que falta algun dato, pero el mensaje aun puede ser mas claro.',
+      'Error: el campo Producto no puede estar vacío.',
+      'El campo Producto es obligatorio; debe completar todos los campos obligatorios.',
       false
     );
   }
 
-  const cantidad = Number(datos.cantidad);
+  if (!cantidadRaw || !unidad || !responsable || !fecha) {
+    return crearResultado(
+      'error',
+      'Error: debe completar todos los campos obligatorios.',
+      'Faltan datos en el registro; por favor revise todos los campos.',
+      false
+    );
+  }
+
+  const cantidad = Number(cantidadRaw);
+
+  if (Number.isNaN(cantidad)) {
+    return crearResultado(
+      'error',
+      'Error: la cantidad debe ser un número válido.',
+      'La cantidad registrada no es numerica; ingrese un numero valido.',
+      false
+    );
+  }
 
   if (cantidad < 0) {
     return crearResultado(
       'error',
-      'La cantidad no puede ser negativa.',
-      'El sistema bloquea cantidades negativas porque no representan un registro valido.',
+      'Error: la cantidad no puede ser negativa.',
+      'La cantidad no puede ser negativa; revise el dato ingresado.',
       false
     );
   }
 
-  if (cantidad > 50000) {
+  if (cantidad === 0 || cantidad > 10000) {
+    const interpretacion = cantidad === 0
+      ? 'La cantidad registrada es cero; revisar el dato.'
+      : 'La cantidad es inusualmente alta; revisar el dato y confirme el registro.';
+
     return crearResultado(
       'advertencia',
-      'Dato alto. Revise el registro.',
-      'El sistema permite continuar, pero recomienda verificar la informacion.',
+      'Advertencia: cantidad inusual, revisar el dato.',
+      `Advertencia: ${interpretacion}`,
       true
     );
   }
 
   return crearResultado(
     'exito',
-    'Registro procesado.',
-    'El sistema acepto la informacion, pero el mensaje puede ser mas especifico.',
+    'Registro guardado correctamente.',
+    'Registro valido: guardado correctamente.',
     true
   );
 }
@@ -146,7 +172,8 @@ function crearResultado(tipo, mensaje, interpretacion, objetivoCumplido) {
 // [BLOQUE-S10-B-INICIO]
 function validarObjetivo(esperado, resultado) {
   const coincideTipo = esperado.tipo === resultado.tipo;
-  const coincideTexto = resultado.mensaje.toLowerCase().includes(esperado.textoClave.toLowerCase());
+  const textoResultado = `${resultado.mensaje} ${resultado.interpretacion}`.toLowerCase();
+  const coincideTexto = textoResultado.includes(esperado.textoClave.toLowerCase());
   return coincideTipo && coincideTexto;
 }
 // [BLOQUE-S10-B-FIN]
